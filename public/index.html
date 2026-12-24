@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Lobo · El Pueblo Duerme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="stars"></div>
+<header class="topbar">
+  <span class="moon" id="topMoon">🌙</span>
+  <h1>EL LOBO · EL PUEBLO DUERME</h1>
+  <span class="sp"></span>
+  <button class="btn small secondary hidden" id="infoBtn" type="button">+ Info (Mi papel)</button>
+</header>
+
+<div class="wrap" style="padding-top:78px">
+
+  <!-- Entrada -->
+  <section id="entryView">
+    <div class="bigmoon">🌙</div>
+    <h2 class="title">Bienvenido al pueblo</h2>
+    <p class="sub">Un juego de misterio para jugar entre todos.<br>Escribe tu nombre y entra. Tu papel será secreto.</p>
+    <div class="card">
+      <label class="lbl" for="nameInput">Tu nombre</label>
+      <input type="text" id="nameInput" maxlength="20" placeholder="Ej.: María, Abuelo Paco…" autocomplete="name">
+      <p class="sub" style="text-align:left;margin-top:8px">Usa el nombre con el que te conocen en la sala, para que todos os encontréis fácil.</p>
+      <button class="btn" id="joinBtn" type="button">Entrar al pueblo</button>
+      <p class="sub" id="entryHint">¿Eres quien pone la pantalla grande? <a href="/organizador" style="color:var(--gold);font-weight:700">Abrir la pantalla del organizador</a></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Cómo se juega, en 4 frases</h3>
+      <p>🌙 <strong>De noche</strong> duermen casi todos y algunos papeles despiertan en secreto desde su teléfono.</p>
+      <p>🐺 Los <strong>lobos</strong> quieren eliminar a todo el pueblo sin que les descubran.</p>
+      <p>☀️ <strong>De día</strong> se debate en voz alta y el pueblo vota a quién expulsar.</p>
+      <p>🏆 Gana el pueblo si encuentra a los lobos. Ganan los lobos si quedan tantos como gente del pueblo.</p>
+    </div>
+  </section>
+
+  <!-- Ya dentro -->
+  <section id="mainView" class="hidden">
+    <p style="text-align:center"><span class="pill" id="phasePill">Sala de espera</span> <span class="pill" id="nightPill"></span></p>
+    <div class="notice hidden" id="announceBox"></div>
+    <div id="resultBox"></div>
+
+    <!-- Sala de espera -->
+    <div class="card" id="lobbyCard">
+      <h2 class="title">Ya estás dentro, <span id="myNameLbl"></span> 👋</h2>
+      <p class="sub" id="lobbyMsg">Espera en silencio a que el organizador empiece la partida en la pantalla grande.</p>
+      <h3>Quiénes están en el pueblo (<span id="countLbl">0</span>)</h3>
+      <div id="lobbyList"></div>
+      <h3>Papeles que hay en esta partida</h3>
+      <div id="activeRolesChips"></div>
+      <button class="btn secondary" id="leaveBtn" type="button" style="margin-top:14px">Salir y cambiar de nombre</button>
+    </div>
+
+    <!-- Mi papel -->
+    <div id="inGameView" class="hidden">
+      <div class="card rolecard" id="roleCard">
+        <p class="sub" style="margin-top:0">Tu papel es secreto. Solo se ve si mantienes pulsado <strong>el botón de la cubierta</strong> durante más de un segundo. Al soltar, se tapa solo.</p>
+        <div class="cover" id="roleCover" tabindex="0" role="button" aria-label="Mantén pulsado más de un segundo para ver tu papel">
+          <div class="q">🌙</div>
+          <p>👆 Mantén pulsado aquí para ver quién eres</p>
+          <p style="font-weight:400;font-size:1rem">Que nadie mire tu pantalla 👀</p>
+          <div class="holdbar"><i></i></div>
+        </div>
+        <div class="revealed hidden" id="roleShown">
+          <div class="ricon" id="roleIcon">🐺</div>
+          <div class="rname" id="roleName">—</div>
+          <div id="roleTeam" class="team-village">—</div>
+          <p id="roleCompanions" style="margin:.4em 0"></p>
+        </div>
+      </div>
+
+      <div id="actionArea"></div>
+
+      <div class="sleepbox hidden" id="sleepBox">
+        <div class="moonbig" id="sleepIcon">🌙</div>
+        <p id="sleepText"><strong>El pueblo duerme…</strong><br>Espera en silencio. Cuando sea tu turno, tu pantalla lo avisará.</p>
+      </div>
+
+      <div class="sleepbox hidden" id="deadBox">
+        <div class="moonbig">🕯️</div>
+        <p><strong>Has quedado fuera de la partida.</strong><br>Ahora puedes observar en silencio. Ya no puedes votar ni usar poderes.</p>
+      </div>
+    </div>
+  </section>
+  <footer class="note">El Lobo · El Pueblo Duerme — para jugar en familia y con amigos, en la misma casa.</footer>
+</div>
+
+<!-- Acción (ventana emergente) -->
+<div class="modal" id="actionModal">
+  <div class="sheet action-sheet"><div id="actionContent"></div></div>
+</div>
+
+<!-- Resultado (ventana emergente) -->
+<div class="modal result-modal" id="resultModal">
+  <div class="sheet result-sheet">
+    <div class="ricon" id="resultIcon" style="text-align:center;font-size:2.6rem">🔮</div>
+    <h3 style="text-align:center;font-size:1.4rem" id="resultTitle">Resultado</h3>
+    <p id="resultText" style="font-size:1.2rem;line-height:1.5;text-align:center"></p>
+    <button class="btn" id="resultClose" type="button">Entendido</button>
+  </div>
+</div>
+
+<!-- + Info -->
+<div class="modal" id="infoModal">
+  <div class="sheet">
+    <div class="ricon" id="infoIcon">🐺</div>
+    <h3 style="text-align:center;font-size:1.5rem" id="infoName">Mi papel</h3>
+    <p style="text-align:center" id="infoTeam"></p>
+    <div class="tabrow">
+      <button class="btn secondary" id="tabMine" type="button">Mi papel</button>
+      <button class="btn secondary" id="tabAll" type="button">Ver todos los papeles</button>
+    </div>
+    <div id="infoMine"></div>
+    <div id="infoAll" class="hidden"></div>
+    <button class="btn" id="infoClose" type="button" style="margin-top:12px">Entendido, cerrar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/player.js"></script>
+</body>
+</html>

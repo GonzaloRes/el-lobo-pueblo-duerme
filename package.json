@@ -1,0 +1,15 @@
+{
+  "name": "lobo-pueblo-duerme",
+  "version": "1.0.0",
+  "description": "El Lobo / Pueblo Duerme — juego en red local para familia y amigos, con narrador por voz.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "socket.io-client": "^4.7.5",
+    "qrcode": "^1.5.3"
+  }
+}

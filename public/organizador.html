@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador · El Lobo / Pueblo Duerme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="stars"></div>
+<header class="topbar">
+  <span class="moon">🌙</span>
+  <h1>PANTALLA DEL ORGANIZADOR</h1>
+  <span class="sp"></span>
+  <span class="pill" id="connPill">Conectando…</span>
+</header>
+
+<div class="wrap wide" style="padding-top:78px">
+  <div class="grid2">
+    <div>
+      <!-- Escenario -->
+      <div class="card stage">
+        <div class="bigmoon" id="stageIcon">🌙</div>
+        <div class="big" id="stagePhase" style="font-family:'Cinzel',Georgia,serif;font-weight:800;color:var(--gold)">Sala de espera</div>
+        <p class="sub" id="stageMsg" style="font-size:1.15rem">Conectando con el pueblo…</p>
+        <div class="notice" id="stageAnnounce" style="text-align:left"></div>
+        <p class="sub">🔒 En esta pantalla <strong>nunca</strong> se ve quién es cada papel ni quién vota de noche. Solo guía la partida en voz alta.</p>
+      </div>
+
+      <!-- Conexión -->
+      <div class="card">
+        <h2 class="title">📱 Que entren en el pueblo</h2>
+        <p class="sub">Que cada uno escanee este código con su móvil (o escriba la dirección). Sin descargar nada.</p>
+        <p style="text-align:center"><img class="qr" id="qrImg" alt="Código para entrar al juego"></p>
+        <p style="text-align:center;font-size:1.2rem;font-weight:800" id="lanUrlTxt">—</p>
+        <p class="sub">También vale una etiqueta NFC que abra esa dirección.</p>
+      </div>
+
+      <!-- Voz -->
+      <div class="card">
+        <h2 class="title">🗣️ Voz del narrador</h2>
+        <label class="lbl" for="voiceSel">Voz en español</label>
+        <select id="voiceSel"></select>
+        <label class="lbl">Velocidad: <span id="rateLbl">0.9x</span></label>
+        <input type="range" id="rateRange" min="0.7" max="1.3" step="0.1" value="0.9">
+        <label class="lbl">Volumen: <span id="volLbl">100%</span></label>
+        <input type="range" id="volRange" min="0" max="1" step="0.1" value="1">
+        <label class="checkrow"><input type="checkbox" id="voiceOn" checked><span>Anunciar en voz alta cada fase (recomendado).</span></label>
+        <button class="btn" id="testVoiceBtn" type="button">▶ Probar voz</button>
+        <button class="btn secondary" id="ambientBtn" type="button" style="margin-top:10px">🎵 Activar sonido ambiente</button>
+        <label class="lbl">Volumen del ambiente: <span id="ambVolLbl">35%</span></label>
+        <input type="range" id="ambVolRange" min="0" max="1" step="0.05" value="0.35">
+        <p class="sub" style="text-align:left">Música suave de fondo en esta pantalla: más oscura de noche, más clara de día. Pulsa el botón para encenderla/apagarla.</p>
+        <p class="sub" id="lastNarration" style="text-align:left;margin-top:10px"></p>
+      </div>
+
+      <details class="emerg">
+        <summary>⚠️ Controles de emergencia</summary>
+        <p class="sub" style="text-align:left">Solo si algo se atasca (por ejemplo, alguien se ha quedado sin batería en su turno).</p>
+        <div class="btn-row">
+          <button class="btn secondary" id="skipBtn" type="button">⏭ Saltar fase actual</button>
+          <button class="btn secondary" id="repeatBtn" type="button">🔊 Repetir lo último</button>
+        </div>
+        <button class="btn red resetBtn" type="button" style="margin-top:10px">↺ Reiniciar partida (volver a la sala)</button>
+      </details>
+    </div>
+
+    <div>
+      <!-- Papeles -->
+      <details class="card collapsible" id="papelesCard" open>
+        <summary class="title summary-title">🎭 Papeles de la partida <span class="chev" aria-hidden="true">▾</span></summary>
+        <p class="sub">Enciende o apaga cada papel. Los <strong>Hombres Lobo</strong> se eligen con el número; el resto se rellena solo con Aldeanos.</p>
+        <div class="switchrow">
+          <div class="nm">🐺 Hombres Lobo<small>Cuántos lobos hay (siempre al menos 1)</small></div>
+          <div class="stepper">
+            <button type="button" id="wolfMinus" aria-label="Quitar lobo">−</button>
+            <span class="num" id="wolfNum">1</span>
+            <button type="button" id="wolfPlus" aria-label="Añadir lobo">+</button>
+          </div>
+        </div>
+        <div id="roleSwitches"></div>
+        <div class="notice red hidden" id="configError"></div>
+        <div class="notice green hidden" id="configOk"></div>
+        <button class="btn secondary" id="recommendedBtn" type="button" style="margin-top:8px">✨ Reparto recomendado para este número de jugadores</button>
+        <div style="margin-top:18px;border-top:2px solid #ffffff2a;padding-top:8px">
+          <label class="checkrow"><input type="checkbox" id="manualToggle"><span><strong>✋ Reparto a mano:</strong> elige tú el papel de cada persona (en vez de al azar). Al activarlo, los interruptores de arriba dejan de mandar.</span></label>
+          <div id="manualBox" class="hidden">
+            <p class="sub" style="text-align:left">Cada papel especial solo puede estar una vez. Lobos y Aldeanos sí pueden repetirse. Hace falta al menos 1 lobo.</p>
+            <div id="manualList"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Ritmo y poderes -->
+      <details class="card collapsible" id="ritmoCard">
+        <summary class="title summary-title">🐢 Ritmo y poderes <span class="chev" aria-hidden="true">▾</span></summary>
+        <p class="sub">Para jugar con calma, como en una sobremesa. Todo esto se puede cambiar antes de empezar.</p>
+        <label class="lbl" for="paceSel">Ritmo de la partida</label>
+        <select id="paceSel">
+          <option value="slow">🐢 Tranquilo (recomendado)</option>
+          <option value="normal">🚶 Normal</option>
+          <option value="fast">🏃 Rápido</option>
+        </select>
+        <label class="lbl" for="revealSel">Tiempo para mirar tu papel al empezar</label>
+        <select id="revealSel">
+          <option value="10">10 segundos</option>
+          <option value="20">20 segundos</option>
+          <option value="30">30 segundos</option>
+          <option value="45">45 segundos</option>
+        </select>
+        <label class="lbl" for="seerStartSel">🔮 La Vidente puede usar su poder desde la noche…</label>
+        <select id="seerStartSel">
+          <option value="1">Noche 1</option><option value="2">Noche 2</option><option value="3">Noche 3</option><option value="4">Noche 4</option>
+        </select>
+        <label class="lbl" for="seerUsesSel">🔮 Veces que la Vidente puede espiar en toda la partida</label>
+        <select id="seerUsesSel">
+          <option value="wolves">Tantas veces como haya lobos (si hay 1 lobo, 1 vez)</option>
+          <option value="1">1 vez</option><option value="2">2 veces</option><option value="3">3 veces</option><option value="4">4 veces</option><option value="5">5 veces</option>
+          <option value="unlimited">Sin límite (cada noche)</option>
+        </select>
+        <label class="lbl" for="witchStartSel">🧪 La Bruja puede usar sus pociones desde la noche…</label>
+        <select id="witchStartSel">
+          <option value="1">Noche 1</option><option value="2">Noche 2</option><option value="3">Noche 3</option>
+        </select>
+        <label class="lbl" for="protectorStartSel">🛡️ El Protector puede proteger desde la noche…</label>
+        <select id="protectorStartSel">
+          <option value="1">Noche 1</option><option value="2">Noche 2</option><option value="3">Noche 3</option>
+        </select>
+        <label class="lbl" for="witchLifeSel">❤️ Pociones de Vida de la Bruja en toda la partida</label>
+        <select id="witchLifeSel">
+          <option value="0">Ninguna</option><option value="1">1 poción</option><option value="2">2 pociones</option><option value="3">3 pociones</option><option value="5">5 pociones</option>
+        </select>
+        <label class="lbl" for="witchDeathSel">☠️ Pociones de Muerte de la Bruja en toda la partida</label>
+        <select id="witchDeathSel">
+          <option value="0">Ninguna</option><option value="1">1 poción</option><option value="2">2 pociones</option><option value="3">3 pociones</option><option value="5">5 pociones</option>
+        </select>
+      </details>
+
+      <!-- Jugadores y empezar -->
+      <div class="card">
+        <h2 class="title">👥 En el pueblo (<span id="countLbl">0</span>)</h2>
+        <div id="playerList"></div>
+        <button class="btn" id="startBtn" type="button" style="margin-top:14px;font-size:1.25rem">🌙 Empezar la partida</button>
+        <button class="btn secondary resetBtn" type="button" style="margin-top:10px">↺ Reiniciar partida (volver a la sala de espera)</button>
+        <p class="sub">Mínimo 4 jugadores. Si también quieres jugar, entra como jugador desde otro teléfono o pestaña: la voz suena aquí. Si alguien se fue para siempre, sácalo con «Sacar de la sala».</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">📜 Guion de la noche (lo dice la voz)</h3>
+        <ol style="line-height:1.55;padding-left:22px">
+          <li>Cae la noche…</li>
+          <li>💘 Cupido (solo la primera noche)</li>
+          <li>🛡️ Protector · 🔮 Vidente</li>
+          <li>🐺 Hombres Lobo · 👧 Niña en secreto</li>
+          <li>🧪 Bruja</li>
+          <li>☀️ Amanece y se anuncia lo que pasó</li>
+          <li>🗳️ Debate y votación del pueblo</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <footer class="note">El Lobo · El Pueblo Duerme — Deja esta pantalla abierta en el centro de la mesa.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/host.js"></script>
+</body>
+</html>
